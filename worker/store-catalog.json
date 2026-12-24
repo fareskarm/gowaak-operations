@@ -1,0 +1,41 @@
+[
+  {
+    "id": "demo-1",
+    "name": "ماوس باد صغير",
+    "sku": "MP-175-01",
+    "price": "340",
+    "thumb": "/order-samples/MP-175-01.png",
+    "variants": []
+  },
+  {
+    "id": "demo-2",
+    "name": "حافظة لابتوب",
+    "sku": "LS-156-02",
+    "price": "620",
+    "thumb": "/order-samples/LS-156-02.png",
+    "variants": [
+      {
+        "title": "١٥٫٦ بوصة",
+        "sku": "LS-156-02",
+        "price": "620",
+        "thumb": "/order-samples/LS-156-02.png"
+      }
+    ]
+  },
+  {
+    "id": "demo-3",
+    "name": "ستيكر لابتوب",
+    "sku": "ST-07-03",
+    "price": "210",
+    "thumb": "/order-samples/ST-07-03.png",
+    "variants": []
+  },
+  {
+    "id": "demo-4",
+    "name": "شنطة قماش",
+    "sku": "TB-40-04",
+    "price": "425",
+    "thumb": "/order-samples/TB-40-04.png",
+    "variants": []
+  }
+]

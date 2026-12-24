@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gowaak Operations | Walkthrough</title>
+<style>
+@font-face{font-family:Rubik;src:url("../dist/fonts/rubik-regular.woff")}
+*{box-sizing:border-box}body{margin:0;background:#202126;color:#f5f2e9;font:16px/1.6 Rubik,Arial,sans-serif}main{max-width:1200px;margin:auto;padding:36px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:16px}h1{font-size:clamp(28px,4vw,46px);letter-spacing:-1px;margin:10px 0 4px}p{color:#c9c9c4}a{color:#fff027}video{display:block;width:100%;background:#101010;border:1px solid #444;border-radius:12px;margin:24px 0 10px}img{max-width:100%}button{color:#f6f2e9;background:#2d2e33;border:1px solid #505052;padding:10px 14px;border-radius:8px;cursor:pointer;font:inherit;text-align:left}button:hover,button:focus-visible{border-color:#fff027;color:#fff027}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:20px 0}button span{font-weight:bold;color:#fff027;margin-right:10px}.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.boards img{display:block;width:100%;border-radius:5px}
+</style>
+<main>
+<header><strong>GOWAAK OPERATIONS</strong><a href="media/Gowaak-Behance-Case-Study.pdf">Case study PDF</a></header>
+<h1>An Arabic-first operations workspace</h1>
+<p>Watch the silent, captioned demo. Select a chapter or turn on English WebVTT subtitles in your video player.</p>
+<video id="film" controls playsinline preload="metadata" poster="media/Gowaak-Behance-Cover-1920x1080.png" src="media/Gowaak-Operations-Walkthrough.mp4"><track kind="subtitles" src="media/en.vtt" srclang="en" label="English"><track kind="subtitles" src="media/ar.vtt" srclang="ar" label="العربية"></video>
+<a href="media/Gowaak-Operations-Walkthrough.mp4" download>Download the walkthrough</a>
+<nav aria-label="Video chapters" id="chapters"></nav>
+<h2>Case study boards</h2><p>Sixteen Arabic presentation boards and captured demo screens.</p>
+<div id="boards" class="boards"></div>
+<script>
+const chapters=[[0,"POD studio, order desk and finance for Gowaak."],[3,"Home brings together available cash and work that needs attention."],[8,"Follow a 425 EGP tote bag order through the current round."],[13,"Enter a 25 EGP bank deposit. The customer now owes 400 EGP."],[19,"Choose the supplier, allocate a matching stock unit and enter the margin."],[26,"Delivery moves the outstanding 400 EGP into pending collection."],[31,"Confirm receipt by the supplier. The sale and its collection are recorded."],[37,"Archive a closed order and restore it from the archive when needed."],[42,"Record the return reason and assign each unit to stock, damage or loss."],[48,"In this example, 100 EGP returns to stock and 70 EGP is shipping expense."],[53,"Upload the print, inspect the PSD layers and enlarge the product preview."],[68,"This 2048 × 2048 mouse pad PNG was actually exported in the Studio."],[74,"Set the sticker text, width in centimetres and outline, then export transparent PNG."],[80,"Separate liquid cash, supplier wallets, amounts to collect and inventory value."],[88,"Request a 100 EGP withdrawal. A 10 EGP fee leaves 90 EGP for the bank."],[94,"The withdrawal stays pending until the bank receipt is confirmed."],[98,"Review open orders, capital and the round result before approving distribution."],[104,"Inspect units sold and returned by product and select the reporting period."],[109,"The profile shows the user role and current access."],[114,"Gowaak | Product design case study by Fares Karam."]],boards=["01-cover.png","02-wireframes.png","03-from-wire-to-ui.png","04-navigation.png","05-orders.png","06-deposit.png","07-returns.png","08-studio-output.png","09-studio-workbench.png","10-layers-and-batch.png","11-sticker-workshop.png","12-finance.png","13-wallet-transfers.png","14-round-close.png","15-workspace.png","16-closing.png"];
+const film=document.getElementById("film"),chapterList=document.getElementById("chapters");
+for(const [seconds,label] of chapters){const button=document.createElement("button");const time=document.createElement("span");time.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");button.append(time,document.createTextNode(label));button.onclick=()=>{film.currentTime=seconds;film.play();film.scrollIntoView({behavior:"smooth",block:"center"})};chapterList.append(button)}
+for(const name of boards){const a=document.createElement("a");a.href="media/case-study/"+name;const img=document.createElement("img");img.src=a.href;img.alt=name.replace(/[-.]/g," ");img.loading="lazy";a.append(img);document.getElementById("boards").append(a)}
+</script></main>
+

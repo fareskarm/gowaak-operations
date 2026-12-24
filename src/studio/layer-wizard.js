@@ -1,0 +1,37 @@
+import {allLayers,mockup,canvas} from './render.js';
+import {ancestors} from './mockup-model.js';
+import {validArea,configurationFor,inspectTemplate,layerIsHidden} from './inspection.js';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const roles=[['designIds','مناطق الطباعة'],['backgroundIds','الخلفية'],['colorIds','ألوان المنتج'],['variantGroupIds','نسخ المنتج']];
+export function reviewTemplate(doc,config,toast){
+ return new Promise(resolve=>{
+  const dialog=document.createElement('dialog');dialog.className='studio-inspector';dialog.setAttribute('aria-label','فحص وتهيئة قالب PSD');
+  const nodes=allLayers(doc),mapping=structuredClone(config.mapping);let role='designIds',query='',report=config.report,busy=false,ended=false,observer;
+  function finish(value){ended=true;observer?.disconnect();dialog.close();dialog.remove();resolve(value?{...value,reviewRequired:false}:null);}
+  function matches(n){return (role==='variantGroupIds'?Boolean(n.children):!n.children&&(role!=='designIds'||validArea(n)))&&(!query||n.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));}
+  function draw(){const c=dialog.querySelector('[data-inspect-preview]'),ctx=c.getContext('2d'),area=nodes.find(n=>mapping.designIds.includes(n.id));const image=canvas(64),p=image.getContext('2d');p.fillStyle='#f9ed37';p.fillRect(0,0,64,64);p.fillStyle='#f291b1';p.fillRect(0,0,32,32);p.fillRect(32,32,32,32);const visibility={};if(area)for(const id of [...ancestors(area.id),area.id])visibility[id]=false;
+   ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(mockup(doc,null,null,{background:'transparent',printBackground:'#ffffff',fit:'cover',scale:100,rotation:0,x:0,y:0},480,visibility,area?{[area.id]:{canvas:image}}:{}),0,0);
+   observer?.disconnect();
+   observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;
+    const thumb=entry.target;observer.unobserve(thumb);const n=nodes.find(n=>n.id===thumb.dataset.inspectThumb);
+    if(!n?.image)continue;
+    const t=thumb.getContext('2d'),{width,height,data}=n.image,scale=Math.min(64/width,48/height);
+    const w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale)),pixels=t.createImageData(w,h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(Math.min(height-1,Math.floor(y/scale))*width+Math.min(width-1,Math.floor(x/scale)))*4;pixels.data.set(data.subarray(i,i+4),(y*w+x)*4);}
+    t.putImageData(pixels,(64-w)/2,(48-h)/2);
+   }},{root:dialog.querySelector('.inspect-layer-list')});
+   dialog.querySelectorAll('[data-inspect-thumb]').forEach(thumb=>observer.observe(thumb));
+  }
+  function list(){const found=nodes.filter(matches);return `<div class="inspect-layer-list">${found.map(n=>`<label class="inspect-layer"><input type="checkbox" data-inspect-id="${n.id}" ${mapping[role].includes(n.id)?'checked':''} ${busy?'disabled':''}><canvas width="64" height="48" data-inspect-thumb="${n.id}"></canvas><span><strong>${esc(n.name)}</strong><small><bdi>${Math.round(n.placed?.width||n.width||0)} × ${Math.round(n.placed?.height||n.height||0)} px</bdi> · ${n.children?'مجموعة':n.placed?'Smart Object':'طبقة'}${layerIsHidden(n,doc)?' · مخفية':''}</small><small>${esc(ancestors(n.id).map(id=>nodes.find(p=>p.id===id)?.name).join(' / '))}</small></span></label>`).join('')||'<p>مفيش طبقات مطابقة للبحث أو النوع ده.</p>'}</div>`;}
+  function render(){const descriptions={designIds:'حدد Smart Object واحد أو أكتر للطباعة. النسخ المرتبطة بنفس المصدر بتستخدم نفس التصميم.',backgroundIds:'حدد طبقات خلفية الموكاب. دي مختلفة عن خلفية ملف الطباعة ومساحة العمل.',colorIds:'حدد طبقات لون المنتج، زي لون البرواز. تغيير اللون بيحافظ على شفافية الطبقة.',variantGroupIds:'حدد المجموعات البديلة لنفس المنتج، زي بوف دائري ومربع. كل مجموعة هتتحفظ كنسخة مستقلة.'};
+   const checks=report?.checks||[];
+   dialog.innerHTML=`<header><div><h2>فحص وتهيئة قالب PSD</h2><p>راجع الاختيارات التلقائية، أو ساعدنا نحدد الطبقات.</p></div><button type="button" data-inspect="close" aria-label="إغلاق فحص القالب">×</button></header><div class="inspect-layout"><section class="inspect-selection"><div class="inspect-tabs">${roles.map(([key,label])=>`<button type="button" data-inspect-role="${key}" aria-pressed="${role===key}" ${busy?'disabled':''}>${label} (${mapping[key].length})</button>`).join('')}</div><p class="inspect-description">${descriptions[role]}</p><input type="search" data-inspect-search aria-label="البحث في طبقات PSD" placeholder="ابحث باسم الطبقة…" value="${esc(query)}" ${busy?'disabled':''}><div data-inspect-results>${list()}</div></section><section class="inspect-preview"><canvas width="480" height="480" data-inspect-preview aria-label="معاينة اختبار منطقة الطباعة"></canvas><p>باترن تجريبي على أول منطقة محددة. الملف الأصلي محفوظ كما هو.</p><div class="inspect-report">${checks.map(c=>`<div data-result="${c.status}"><strong>${c.status==='pass'?'✓':c.status==='fail'?'×':'!'} ${esc(c.label)}</strong><small>${esc(c.detail)}</small></div>`).join('')||'<p>اضغط «اختبار التحديد» لمراجعة الاستبدال والتصدير.</p>'}</div></section></div><footer><span data-inspect-progress role="status">${mapping.designIds.length} منطقة طباعة · الاختيارات محفوظة مع القالب</span><div class="actions"><button type="button" data-inspect="test" ${busy?'disabled':''}>اختبار التحديد</button><button type="button" data-inspect="save" class="primary" ${busy||!mapping.designIds.length?'disabled':''}>اعتماد التهيئة</button></div></footer>`;draw();
+  }
+  async function test(){busy=true;render();try{report=await inspectTemplate(doc,mapping,message=>{const p=dialog.querySelector('[data-inspect-progress]');if(p)p.textContent=message;},()=>ended);return report;}finally{busy=false;if(!ended)render();}}
+  dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});
+  dialog.addEventListener('click',async e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){finish(null);return;}}const action=e.target.closest('[data-inspect]')?.dataset.inspect;if(action==='close'){finish(null);return;}if(busy)return;const tab=e.target.closest('[data-inspect-role]')?.dataset.inspectRole;if(tab){role=tab;query='';render();return;}try{if(action==='test')await test();if(action==='save'){const checked=await test();if(ended)return;if(checked.status==='fail'){toast('راجع مناطق الطباعة المحددة قبل اعتماد القالب.','error');return;}finish({...configurationFor(doc,mapping,config),report:checked});}}catch(error){toast(error.message,'error');}});
+  dialog.addEventListener('change',e=>{const id=e.target.dataset.inspectId;if(!id||busy)return;mapping[role]=e.target.checked?[...new Set([...mapping[role],id])]:mapping[role].filter(v=>v!==id);report=null;dialog.querySelector('.inspect-report').replaceChildren();const tab=dialog.querySelector('[data-inspect-role="'+role+'"]');tab.textContent=roles.find(([key])=>key===role)[1]+' ('+mapping[role].length+')';dialog.querySelector('[data-inspect=save]').disabled=!mapping.designIds.length;dialog.querySelector('[data-inspect-progress]').textContent=mapping.designIds.length+' منطقة طباعة';draw();});
+  dialog.addEventListener('input',e=>{if(!e.target.matches('[data-inspect-search]'))return;query=e.target.value;dialog.querySelector('[data-inspect-results]').innerHTML=list();draw();});
+  document.body.append(dialog);render();dialog.showModal();
+ });
+}

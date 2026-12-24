@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-mode="dark" data-style="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="لوحة التشغيل الخاصة بجواك.">
+<title>لوحة جواك</title>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="finance.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside id="sidebar" aria-label="القائمة الرئيسية">
+    <div class="sidebar-header">
+      <a class="brand" href="#home" aria-label="جواك، الرئيسية"><span id="brand-mark" class="brand-mark" aria-hidden="true">ج</span><span><strong>جواك</strong><small>لوحة التشغيل</small></span></a>
+      <button class="icon-button sidebar-toggle" type="button" data-act="sidebar-collapse" aria-controls="nav" aria-expanded="true" aria-label="طيّ الشريط الجانبي"></button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot"><span class="workspace-icon" aria-hidden="true">ف</span><div><strong id="profile-name">مساحة جواك</strong><small id="profile-role">الحساب</small></div></div>
+  </aside>
+  <div class="workspace">
+    <header class="top">
+      <button class="icon-button mobile-menu" data-act="menu" aria-controls="sidebar" aria-expanded="false" aria-label="القائمة"></button>
+      <div class="header-search" role="search">
+        <label class="header-search-field">
+          <span class="search-symbol" aria-hidden="true"></span>
+          <input id="global-search" type="text" role="combobox" aria-label="ابحث في اللوحة" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list" placeholder="ابحث في اللوحة…" autocomplete="off" spellcheck="false" disabled>
+          <kbd dir="ltr" aria-hidden="true">Ctrl / ⌘ K</kbd>
+        </label>
+        <div class="search-dropdown" hidden>
+          <div id="search-results" role="listbox" aria-label="نتائج البحث"></div>
+          <p class="search-empty" hidden>مفيش نتائج مطابقة. جرّب اسم صفحة أو رقم أوردر.</p>
+        </div>
+        <span class="search-announcement" role="status"></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" data-act="mode" aria-label="تبديل المود"></button>
+        <button class="icon-button notification" data-act="notices" aria-label="الإشعارات"></button>
+        <a class="icon-button header-profile" href="#profile" aria-label="الملف الشخصي" title="الملف الشخصي" hidden></a>
+      </div>
+    </header>
+    <nav id="location" aria-label="مسار الصفحة"></nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-button" data-act="close" aria-label="إغلاق"></button></div>
+  <div id="dialog-body"></div>
+</dialog>
+<div id="toast" role="status" popover="manual" hidden></div>
+</body>
+</html>

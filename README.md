@@ -128,3 +128,4 @@ The silent film combines captured stages of real demo interaction with concise A
 Design and product direction: **Fares Karam — Gowaak**.
 
 All orders, customers, amounts and opening balances in this repository are demonstration fixtures. The presentation uses reconstructed wireframes, captured demo screens, rendered product assets and an illustrative cover mockup. Production customer records, original account data, hosting identity and integration credentials are excluded. Gowaak brand artwork and the sample mockup are supplied for this case study. No open-source license is asserted for brand artwork. Third-party fonts and libraries retain their respective licenses.
+

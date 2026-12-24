@@ -1,0 +1,10 @@
+node_modules/
+dist/server/
+dist/studio.js
+dist/studio-psd-worker.js
+dist/studio-psd-worker.js.LEGAL.txt
+.openai/
+.env*
+*.sqlite*
+*.log
+.DS_Store
